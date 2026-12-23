@@ -35,6 +35,9 @@ while True:
         elif escolha == 6:
             arquivo.Estatistica(livros_cadastrados_salvados)
             arquivo.Pergunta()
+        elif escolha == 7:
+            arquivo.recomendação(livros_cadastrados_salvados)
+            arquivo.Pergunta()
         elif escolha == 0:
             break
         else:

@@ -1,5 +1,11 @@
 import json
 import os
+from dotenv import load_dotenv
+from google import genai
+
+load_dotenv()
+client = genai.Client()
+
 
 livros_cadastrados = dict()
 livros_cadastrados_salvados = list()
@@ -43,6 +49,7 @@ def menu():
 4 - Marcar Como lido
 5 - Remover livro
 6 - Estatísticas
+7 - Recomendação
 0 - Sair
 
 
@@ -170,6 +177,25 @@ Progresso: {aproveitamento}%
         print(f"""
     {k} : {v}
     """)
+def recomendação(livros_cadastrados_salvados):
+    texto = ""
+
+    for livro in livros_cadastrados_salvados:
+        if livro["Lido"] == True:
+            texto += f" Os seus livros lidos: Livro: {livro["Livro"]}, Autor: {livro["Autor"]}, Genero: {livro["Genero"]}"
+
+    resposta = f"Li estes livros:\n{texto}\nRecomende 3 livros que não estejam nessa lista. Responda em texto simples, sem Markdown. Para cada livro, use uma linha com título, autor e gênero, e outra com o motivo."
+
+    for pedaco in client.models.generate_content_stream(
+        model="gemini-3.5-flash",
+        contents= resposta,
+    
+    ):
+            if pedaco.text:
+                print(pedaco.text, end="", flush=True)
+                resposta += pedaco.text
+    print()
+
 
     
     
