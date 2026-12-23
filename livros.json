@@ -1,0 +1,30 @@
+[
+    {
+        "Livro": "Rook",
+        "Autor": "C1",
+        "Ano": 1992,
+        "Genero": "Aventura",
+        "Lido": true
+    },
+    {
+        "Livro": "Sabao",
+        "Autor": "Aura",
+        "Ano": 2000,
+        "Genero": "Aventura",
+        "Lido": false
+    },
+    {
+        "Livro": "Simba",
+        "Autor": "Mike ",
+        "Ano": 2022,
+        "Genero": "Terror",
+        "Lido": false
+    },
+    {
+        "Livro": "Lol",
+        "Autor": "Xd",
+        "Ano": "10999",
+        "Genero": "Luta",
+        "Lido": false
+    }
+]
