@@ -1,7 +1,7 @@
 # Gerenciador de Livros com IA
 
 Programa de terminal em Python para organizar seus livros e receber
-recomendações de uma IA (Gemini) com base no que você já leu.
+recomendações de uma IA (Gemini).
 
 ## Funcionalidades
 
@@ -29,10 +29,15 @@ recomendações de uma IA (Gemini) com base no que você já leu.
 
 ## Decisões do projeto
 
-- **Resposta da IA em JSON:** ...
-- **Checagem de livro repetido no código:** ...
-- **Tratamento de erros da IA:** ...
+- **Resposta da IA em JSON:** com um formato fixo, o programa transforma a
+  resposta em dicionários e já consegue adicionar o livro à lista.
+- **Checagem de livro repetido no código:** o prompt pede para a IA não
+  recomendar livros que já tenho, mas ela pode falhar. Por isso o código
+  confere antes de salvar.
+- **Tratamento de erros da IA:** se a cota acabar, a internet cair ou a
+  resposta vier inválida, o programa avisa e volta ao menu sem fechar.
 
 ## Tecnologias
 
 Python, API do Gemini, JSON
+
