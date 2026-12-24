@@ -1,2 +1,3 @@
-livros.json
 .env
+livros.json
+__pycache__/

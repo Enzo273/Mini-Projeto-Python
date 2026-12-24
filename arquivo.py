@@ -2,6 +2,7 @@ import json
 import os
 from dotenv import load_dotenv
 from google import genai
+from google.genai import errors
 
 load_dotenv()
 client = genai.Client()
@@ -182,19 +183,67 @@ def recomendação(livros_cadastrados_salvados):
 
     for livro in livros_cadastrados_salvados:
         if livro["Lido"] == True:
-            texto += f" Os seus livros lidos: Livro: {livro["Livro"]}, Autor: {livro["Autor"]}, Genero: {livro["Genero"]}"
+            texto += f" Os seus livros lidos: Livro: {livro["Livro"]}, Autor: {livro["Autor"]}, Genero: {livro["Genero"]}\n"
 
-    resposta = f"Li estes livros:\n{texto}\nRecomende 3 livros que não estejam nessa lista. Responda em texto simples, sem Markdown. Para cada livro, use uma linha com título, autor e gênero, e outra com o motivo."
+    ja_tenho = ""
+    for livro in livros_cadastrados_salvados:
+        if not livro["Lido"]:
+            ja_tenho += f"- {livro['Livro']}\n"
 
-    for pedaco in client.models.generate_content_stream(
-        model="gemini-3.5-flash",
-        contents= resposta,
+    resposta = f"Li estes livros:\n{texto}\nRecomende 3 livros que não estejam nessa lista. Responda com uma lista JSON. Cada item deve ter: Livro, Autor, Ano, Genero. Também já tenho estes, não recomende:\n{ja_tenho}"
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.5-flash",
+            contents= resposta,
+            config={"response_mime_type": "application/json"},
+        
+        )
+        recomendados = json.loads(response.text)
+    except errors.APIError as erro:
+        if erro.code == 429:
+            print("Limite diário da IA atingido. Tente mais tarde.")
+        else:
+            print("A IA está com problema. Tente de novo.")
+        return
+    except json.JSONDecodeError:
+        print("A IA respondeu num formato inválido. Tente de novo.")
+        return
+    except Exception:
+        print("Não consegui falar com a IA. Confira sua internet.")
+        return
+
+    for r, l in enumerate(recomendados, start=1):
+        print(f"{r} - {l['Livro']}, de {l['Autor']} ({l['Ano']})")
+    while True:
+        try:
+            escolher_livro = int(input("Digite o numero qual quer escolher(Caso digite 0, você não escolhe nenhum): "))
+        except ValueError:
+            print("O valor digitado foi Invalido!, tente novamente")
+        else:
+            if escolher_livro == 0:
+                break
+            elif 1 <= escolher_livro <= len(recomendados):
+                novo = recomendados[escolher_livro - 1]
+
+                repetido = False
+                for livro in livros_cadastrados_salvados:
+                    if livro["Livro"].lower() == novo["Livro"].lower():
+                        repetido = True
+
+                if repetido:
+                    print("Esse livro já está na sua lista!")
+                else:
+                    novo["Lido"] = False
+                    livros_cadastrados_salvados.append(novo)
+                    salvar(livros_cadastrados_salvados)
+                    print("LIVRO ADICIONADO COM SUCESSO!")
+                    break
+            else:
+                print("Esse número não existe, tente novamente")
+
+
     
-    ):
-            if pedaco.text:
-                print(pedaco.text, end="", flush=True)
-                resposta += pedaco.text
-    print()
+
 
 
     
