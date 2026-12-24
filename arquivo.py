@@ -3,9 +3,10 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from google.genai import errors
+from visual import titulo, mostrar_livros
 
 load_dotenv()
-client = genai.Client()
+
 
 
 livros_cadastrados = dict()
@@ -40,29 +41,23 @@ def Pergunta():
                 break
 
 def menu():
+    titulo("GERENCIADOR DE LIVROS")
     print("""
- 
-=== GERENCIADOR DE LIVROS === 
-
-1 - Cadastrar Livros
-2 - Listar Livros
-3 - Buscar Livros
-4 - Marcar Como lido
-5 - Remover livro
-6 - Estatísticas
-7 - Recomendação
-0 - Sair
-
-
+  1 - Cadastrar livro
+  2 - Listar livros
+  3 - Buscar livro
+  4 - Marcar como lido
+  5 - Remover livro
+  6 - Estatísticas
+  7 - Recomendação da IA
+  0 - Sair
 """)
 
 
 
 def Cadastrar(livros_cadastrados_salvados ):
 
-    print("""
-Cadastre Um Livro
-""")
+    titulo("CADASTRAR LIVRO")
     while True:
         try:
             livro = input("Escreva o nome do livro: ")
@@ -95,56 +90,57 @@ Cadastre Um Livro
         
 
 def Listar(livros_cadastrados_salvados):
-    print("""
-
-Seus Livros listados:
-
-""")
-    for individuos in livros_cadastrados_salvados:
-        print(f"""
-Livro  Autor   Ano   Genero   Lido
-{individuos["Livro"]} {individuos["Autor"]} {individuos["Ano"]} {individuos["Genero"]} {individuos["Lido"]}
-""")
+    titulo("SEUS LIVROS")
+    mostrar_livros(livros_cadastrados_salvados)
   
 
 def Buscar(livros_cadastrados_salvados ):
-    titulo_autor = input("Digite o nome do livro ou autor?: ").lower().capitalize()
+    encontrados = []
+    titulo_autor = input("Digite o nome do livro ou autor?: ").lower()
     for  pessoa in livros_cadastrados_salvados:
-        if pessoa["Livro"] !=  titulo_autor and pessoa["Autor"] != titulo_autor:
+        if titulo_autor in  pessoa["Livro"].lower() or titulo_autor  in pessoa["Autor"].lower():
+            encontrados.append(pessoa)
+        else:
             continue
 
-    print(f"""
-
-{pessoa["Livro"]} {pessoa["Autor"]} {pessoa["Ano"]} {pessoa["Genero"]} {pessoa["Lido"]}
-
-""", )
+    titulo("RESULTADO DA BUSCA")
+    mostrar_livros(encontrados)
 
 def MarcaLido(livros_cadastrados_salvados ):
-    procurar = input("Digite um livro que deseja marcar como lido: ").lower().capitalize()
+    procurar = input("Digite um livro que deseja marcar como lido: ").lower()
 
     for pessoa in livros_cadastrados_salvados:
-        if pessoa["Livro"] != procurar and pessoa["Autor"] != procurar:
-            continue
+        if pessoa["Livro"].lower() == procurar:
+            pessoa["Lido"] = True
+            salvar(livros_cadastrados_salvados)
+            print(f"\"{pessoa['Livro']}\" marcado como lido!")
+            return
 
-        pessoa["Lido"] = True
-        print(pessoa)
-        salvar(pessoa)
+    print("Livro não encontrado, tente novamente!")
 
-def RemoverLivro(livros_cadastrados_salvados ):
-    remover = input("Digite um livro que desejas remover: ").lower().capitalize()
+
+def RemoverLivro(livros_cadastrados_salvados):
+    remover = input("Digite um livro que desejas remover: ").lower()
 
     for pessoa in livros_cadastrados_salvados:
-        if pessoa["Livro"] != remover:
-            continue
+        if pessoa["Livro"].lower() == remover:
+            livros_cadastrados_salvados.remove(pessoa)
+            print("Livro Removido!!")
+            salvar(livros_cadastrados_salvados)
+            return
 
-        livros_cadastrados_salvados.remove(pessoa)
-        print("Livro Removido!!")
-        salvar(pessoa)
+    print("Livro não encontrado, tente novamente!")
+
 
 def Estatistica(livros_cadastrados_salvados):
     lido_contagem = 0
     naolido_contagem = 0
     contagem = dict()
+
+    if not livros_cadastrados_salvados:
+        print("Nenhum livro cadastrado.")
+        return
+    
     for pessoa in livros_cadastrados_salvados:
         if pessoa["Lido"] == True:
             lido_contagem += 1
@@ -154,19 +150,12 @@ def Estatistica(livros_cadastrados_salvados):
     aproveitamento = lido_contagem / len(livros_cadastrados_salvados) * 100
 
 
-    print(f"""
-
-=== ESTATÍSTICA === 
-
-Total de livros:{len(livros_cadastrados_salvados)}
-Lidos: {lido_contagem}
-Não Lidos: {naolido_contagem}
-Progresso: {aproveitamento}%
-
-
-
-""")
-    print("GENEROS LISTADOS:")
+    titulo("ESTATÍSTICAS")
+    print(f"Total de livros: {len(livros_cadastrados_salvados)}")
+    print(f"Lidos:           {lido_contagem}")
+    print(f"Não lidos:       {naolido_contagem}")
+    print(f"Progresso:       {aproveitamento:.1f}%")
+    print("\nLivros por gênero:")
     for livro in livros_cadastrados_salvados:
             genero = livro["Genero"]
     
@@ -175,9 +164,8 @@ Progresso: {aproveitamento}%
             else:
                 contagem[genero] = 1
     for k, v in contagem.items():
-        print(f"""
-    {k} : {v}
-    """)
+        print(f"  {k}: {v}")
+
 def recomendação(livros_cadastrados_salvados):
     texto = ""
 
@@ -190,8 +178,9 @@ def recomendação(livros_cadastrados_salvados):
         if not livro["Lido"]:
             ja_tenho += f"- {livro['Livro']}\n"
 
-    resposta = f"Li estes livros:\n{texto}\nRecomende 3 livros que não estejam nessa lista. Responda com uma lista JSON. Cada item deve ter: Livro, Autor, Ano, Genero. Também já tenho estes, não recomende:\n{ja_tenho}"
+    resposta = f"Li estes livros:\n{texto}\nRecomende 3 livros que não estejam nessa lista. Responda com uma lista JSON. Cada item deve ter: Livro, Autor, Ano, Genero. Também já tenho estes, não recomende:\n{ja_tenho}."
     try:
+        client = genai.Client()
         response = client.models.generate_content(
             model="gemini-3.5-flash",
             contents= resposta,
@@ -212,6 +201,7 @@ def recomendação(livros_cadastrados_salvados):
         print("Não consegui falar com a IA. Confira sua internet.")
         return
 
+    titulo("RECOMENDAÇÕES DA IA")
     for r, l in enumerate(recomendados, start=1):
         print(f"{r} - {l['Livro']}, de {l['Autor']} ({l['Ano']})")
     while True:
@@ -240,28 +230,3 @@ def recomendação(livros_cadastrados_salvados):
                     break
             else:
                 print("Esse número não existe, tente novamente")
-
-
-    
-
-
-
-    
-    
-
-    
-        
-        
-     
-
-    
-
-               
-    
-    
-
-
-
-    
-
-    
