@@ -50,6 +50,7 @@ def menu():
   5 - Remover livro
   6 - Estatísticas
   7 - Recomendação da IA
+  8 - Conversar com o assistente
   0 - Sair
 """)
 

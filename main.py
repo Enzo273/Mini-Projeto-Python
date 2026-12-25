@@ -1,6 +1,7 @@
 import arquivo
 import os
 import time
+import assistente
 
 livros_cadastrados_salvados  = arquivo.carregar()
 
@@ -38,6 +39,8 @@ while True:
         elif escolha == 7:
             arquivo.recomendação(livros_cadastrados_salvados)
             arquivo.Pergunta()
+        elif escolha == 8:
+            assistente.conversar(livros_cadastrados_salvados)
         elif escolha == 0:
             break
         else:
